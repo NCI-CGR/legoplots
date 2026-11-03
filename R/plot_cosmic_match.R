@@ -1,0 +1,70 @@
+#' Compare a signature with its closest COSMIC SBS96 matches
+#'
+#' Plot the query signature followed by its closest COSMIC profiles as
+#' side-by-side lego plots. Every profile is normalized to sum to one and
+#' all panels use a shared vertical scale. Panel titles report each match's
+#' rank, name, and cosine similarity.
+#'
+#' @param contextdata A numeric SBS96 signature vector. Named vectors may use
+#'   SBS96 contexts or the expanded labels in [context96]. Unnamed vectors
+#'   must follow `context96$context` order. All 96 contexts are required.
+#' @param n Number of closest matches to plot, defaulting to one.
+#' @param catalog A COSMIC SBS96 catalog accepted by [cosmic_match()].
+#' @param ... Named arguments passed to [legoplot3d()], such as `colors`,
+#'   `labels`, `outfile`, `width`, `height`, and `main`. `width` and `height`
+#'   are per-panel dimensions. The panel selection, one-row arrangement, and
+#'   shared vertical scale are controlled by this function.
+#' @return The matching data frame returned by [cosmic_match()], invisibly.
+#' @examples
+#' # A small custom reference catalog for an offline comparison.
+#' references <- cbind(
+#'   ExampleA = seq_len(96),
+#'   ExampleB = rev(seq_len(96))
+#' )
+#' rownames(references) <- context96$context
+#' query <- references[, "ExampleA"]
+#' plot_cosmic_match(query, catalog = references)
+#' @export
+plot_cosmic_match <- function(contextdata, n = 1, catalog = NULL, ...) {
+  dots <- list(...)
+  dot_names <- names(dots)
+  if (length(dots) &&
+      (is.null(dot_names) || anyNA(dot_names) || any(!nzchar(dot_names)) ||
+       anyDuplicated(dot_names))) {
+    stop("Arguments in ... must have unique, non-empty names.", call. = FALSE)
+  }
+  controlled <- c("contextdata", "sample", "nrow", "ncol", "free_z")
+  invalid <- setdiff(dot_names, setdiff(names(formals(legoplot3d)), controlled))
+  if (length(invalid)) {
+    stop("Unsupported or controlled plotting argument(s): ",
+         paste(invalid, collapse = ", "), ".", call. = FALSE)
+  }
+
+  query <- resolve_cosmic_query(contextdata)
+  validate_cosmic_n(n)
+  references <- resolve_cosmic_catalog(catalog)
+  matches <- cosmic_match(query, n = n, catalog = references)
+
+  profiles <- cbind(query, references[, matches$signature, drop = FALSE])
+  # Scaling by each column's maximum avoids overflow for large counts.
+  for (i in seq_len(ncol(profiles))) {
+    profile <- profiles[, i] / max(profiles[, i])
+    profiles[, i] <- profile / sum(profile)
+  }
+  colnames(profiles) <- make.unique(c("Query", matches$signature))
+
+  titles <- c(
+    "Query",
+    sprintf("%d. %s\nCosine = %.4f", seq_len(nrow(matches)),
+            matches$signature, matches$cosine_similarity)
+  )
+  defaults <- list(main = titles, zsub = "Proportion")
+  plot_args <- c(
+    list(contextdata = profiles, sample = seq_len(ncol(profiles)),
+         nrow = 1L, ncol = ncol(profiles), free_z = FALSE),
+    defaults[setdiff(names(defaults), dot_names)],
+    dots
+  )
+  do.call(legoplot3d, plot_args)
+  invisible(matches)
+}

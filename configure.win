@@ -1,0 +1,4 @@
+#!/bin/sh
+"${R_HOME}/bin${R_ARCH_BIN}/Rscript.exe" --vanilla tools/cache-cosmic-install.R || \
+  echo "COSMIC cache setup was skipped; run cache_cosmic_catalog() after installation."
+exit 0

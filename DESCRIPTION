@@ -4,10 +4,11 @@ Version: 0.1.0
 Authors@R: 
     person("Ramin", "Sakhtemani", email = "ramin.sakhtemani@nih.gov",
            role = c("aut", "cre"))
-Description: Draws SBS96 mutational spectra as static, projected
-    three-dimensional bar plots. The implementation uses base R graphics,
-    works on headless systems, and provides separate functions for computing
-    plot layouts and rendering them.
+Description: Draws SBS96 and strand-specific SBS288 mutational spectra as
+    projected three-dimensional bar plots. Imports SigProfiler matrices,
+    collapses strand channels, and compares SBS96 profiles to reference
+    signatures using cosine similarity. The implementation uses base R
+    graphics and works on headless systems.
 License: MIT + file LICENSE
 Encoding: UTF-8
 Roxygen: list(markdown = TRUE)

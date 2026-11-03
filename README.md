@@ -66,12 +66,21 @@ locally or in a minimal container.
   in one call, with the combined parameter set above. Selecting multiple
   samples plots them side by side with a shared vertical scale; set
   `free_z = TRUE` to scale each panel independently.
-- `legoplot3d_sbs288(contextdata, ...)` — splits one SBS288 sample into its
-  U, T, and N strand channels and plots the three SBS96 panels side by side.
+- `legoplot3d_sbs288(contextdata, ...)` — splits selected SBS288 samples into
+  U, T, and N strand channels, with one sample per row and three strand
+  columns.
 - `animate_legoplot3d(contextdata, ...)` — renders a gently moving camera path
   as an animated GIF.
 - `read_sigprofiler_sbs96(x)` — imports SigProfiler SBS96 files, matrices, or
   data frames and returns a context-by-sample matrix.
+- `read_sigprofiler_sbs288(x)` — imports SBS288 while preserving U/T/N strands.
+- `read_sigprofiler(x)` — detects SBS96 or SBS288 from labels and strand fields.
+- `collapse_sbs288_to_sbs96(x)` — sums matching U/T/N contexts into SBS96.
+- `cosine_similarity(x, y)` — compares numeric vectors, checking named order.
+- `cosmic_match(x, n = 1)` — returns the top COSMIC matches and cosine scores.
+- `plot_cosmic_match(x, n = 1)` — plots the query and matches side by side.
+- `cache_cosmic_catalog()` — downloads and verifies the pinned reference in
+  a persistent local cache.
 
 ## Animated GIFs
 
@@ -138,7 +147,7 @@ Strand-prefixed contexts are collapsed to SBS96 by summing strands.
 ## SBS288 strand plots
 
 Use `legoplot3d_sbs288()` to compare the untranscribed, transcribed, and
-non-transcribed channels of one SBS288 sample:
+non-transcribed channels of one or more SBS288 samples:
 
 ```r
 legoplot3d_sbs288(
@@ -148,11 +157,111 @@ legoplot3d_sbs288(
   zsub = "Mutation count",
   outfile = "Sample1_SBS288.png"
 )
+
+legoplot3d_sbs288(
+  "output/SBS/project.SBS288.all",
+  sample = c("Sample1", "Sample2"),
+  outfile = "Samples_SBS288.png"
+)
 ```
 
 Rows may use strand-prefixed labels such as `U:A[C>A]A`, or separate U/T/N
 and SBS96 context columns. The panels use a shared vertical scale by default;
 pass `free_z = TRUE` for independent scales.
+
+## Importing and collapsing SBS288
+
+Use the generic reader to detect the context type without discarding strands:
+
+```r
+sbs288 <- read_sigprofiler("output/SBS/project.SBS288.all")
+sbs96 <- collapse_sbs288_to_sbs96(sbs288)
+legoplot3d(sbs96, sample = "Sample1")
+```
+
+`read_sigprofiler_sbs288()` is also exported for explicit imports. Readers
+return matrices with contexts as named rows and samples as columns. The
+collapse function preserves each sample's total and accepts named SBS288
+vectors as well as matrices, data frames, and file paths.
+
+## COSMIC comparisons
+
+Compare a full SBS96 vector to the COSMIC catalog:
+
+```r
+query <- sbs96[, "Sample1"]
+cosmic_match(query)           # closest match, with cosine similarity
+cosmic_match(query, n = 3)    # top three
+plot_cosmic_match(query, n = 3, outfile = "cosmic_matches.pdf")
+```
+
+The default reference is COSMIC v3.6 SBS GRCh38, pinned to a
+[SigProfilerAssignment release](https://github.com/SigProfilerSuite/SigProfilerAssignment/tree/v1.1.5/SigProfilerAssignment/data/Reference_Signatures/GRCh38).
+Source installation attempts to download the reference into a persistent user
+cache. The same verified file is reused across R sessions and package
+reinstalls. The reference is pinned to commit
+`ff61b0f56d43c916582b7c505ce72364c883dfbd` and checked against these hashes:
+
+```text
+SHA-256: a93e33d45fdace6e08778f80ca87c6d784da71a6eb4fa9cf7775380f6daffec7
+MD5:    e57ea22969e14bcd695a9c4e5b19f53c
+```
+
+R 4.5 and newer verify both hashes; older supported R versions verify MD5.
+The default cache uses R's platform-specific user cache location, outside the
+package and repository. The catalog is checked again before each use.
+
+Offline installation still succeeds. Binary installation does not run the
+source-install hooks. In either case, populate the cache explicitly while
+online, or let the first COSMIC comparison do so:
+
+```r
+cache_cosmic_catalog()
+```
+
+To choose a cache location for matching calls:
+
+```r
+options(legoplots.cache_dir = "~/legoplots-cache")
+cache_cosmic_catalog()
+```
+
+For installation-time configuration, set `LEGOPLOTS_CACHE_DIR` to the desired
+directory. Set `LEGOPLOTS_CACHE_COSMIC=false` to skip the installation-time
+download. `R CMD check` also skips that download. A checksum mismatch stops
+matching; `cache_cosmic_catalog(force = TRUE)` replaces a damaged cached copy
+only after a new download passes verification.
+
+To use another version, genome build, or exome-normalized catalog, provide a
+local reference:
+
+```r
+catalog <- "COSMIC_v3.6_SBS_GRCh38.txt"
+cosmic_match(query, n = 3, catalog = catalog)
+plot_cosmic_match(query, n = 3, catalog = catalog,
+                  outfile = "cosmic_matches.pdf")
+
+# Optional session-wide default:
+options(legoplots.cosmic_catalog = catalog)
+```
+
+Catalog matrices must contain all 96 named SBS96 contexts as rows and named
+reference signatures as columns. Query and reference rows are matched by
+context before comparison. Plots normalize all profiles to proportions and
+use a shared height scale. A high cosine score describes profile similarity;
+it does not establish the underlying cause or fit a mixture of signatures.
+[COSMIC data-use terms](https://www.cosmickb.org/terms/) apply to the reference
+catalog.
+
+For a direct comparison of two vectors:
+
+```r
+cosine_similarity(query, sbs96[, "Sample2"])
+```
+
+This function requires identical ordered names when names are present. It
+rejects missing values, zero vectors, and different lengths. Reorder named
+vectors explicitly before calling it if needed.
 
 ## Input format
 

@@ -45,6 +45,7 @@ read_sigprofiler_sbs96 <- function(x, sep = "\t") {
   }
 
   tab <- as.data.frame(x, check.names = FALSE, stringsAsFactors = FALSE)
+  strand_fields <- sigprofiler_strand_fields(tab, allowed = c("U", "T", "N", "B", "Q"))
 
   # Accept transposed matrices whose 96 contexts are columns.
   column_contexts <- canonical_sigprofiler_context(names(tab))
@@ -52,6 +53,7 @@ read_sigprofiler_sbs96 <- function(x, sep = "\t") {
   if (sum(!is.na(context_columns)) == 96L) {
     context_idx <- which(!is.na(context_columns))
     sample_idx <- setdiff(seq_along(tab), context_idx)
+    validate_sigprofiler_transposed_metadata(names(tab)[sample_idx])
     sample_names <- rownames(tab)
     if (length(sample_idx) == 1L && !is.numeric(tab[[sample_idx]])) {
       sample_names <- as.character(tab[[sample_idx]])
@@ -70,8 +72,11 @@ read_sigprofiler_sbs96 <- function(x, sep = "\t") {
   for (i in seq_along(tab)) {
     candidate <- canonical_sigprofiler_context(tab[[i]])
     if (all(candidate %in% context96$context)) {
+      validate_sigprofiler_context_strands(
+        tab[[i]], tab[strand_fields], allowed = c("U", "T", "N", "B", "Q")
+      )
       contexts <- candidate
-      metadata <- i
+      metadata <- c(i, strand_fields)
       break
     }
   }
@@ -92,11 +97,12 @@ read_sigprofiler_sbs96 <- function(x, sep = "\t") {
       trinucleotide_idx <- trinucleotide_idx[1L]
       substitution <- trimws(as.character(tab[[substitution_idx]]))
       trinucleotide <- trimws(as.character(tab[[trinucleotide_idx]]))
+      validate_sigprofiler_reference(substitution, trinucleotide)
       contexts <- paste0(
         substr(trinucleotide, 1L, 1L), "[", substitution, "]",
         substr(trinucleotide, 3L, 3L)
       )
-      metadata <- c(substitution_idx, trinucleotide_idx)
+      metadata <- c(substitution_idx, trinucleotide_idx, strand_fields)
     }
   }
 
@@ -104,7 +110,11 @@ read_sigprofiler_sbs96 <- function(x, sep = "\t") {
   if (is.null(contexts) && !is.null(rownames(tab))) {
     candidate <- canonical_sigprofiler_context(rownames(tab))
     if (all(candidate %in% context96$context)) {
+      validate_sigprofiler_context_strands(
+        rownames(tab), tab[strand_fields], allowed = c("U", "T", "N", "B", "Q")
+      )
       contexts <- candidate
+      metadata <- strand_fields
     }
   }
 
@@ -117,11 +127,10 @@ read_sigprofiler_sbs96 <- function(x, sep = "\t") {
   }
 
   value_idx <- setdiff(seq_along(tab), metadata)
-  numeric_idx <- value_idx[vapply(tab[value_idx], is_sigprofiler_numeric, logical(1))]
-  if (!length(numeric_idx)) {
+  if (!length(value_idx)) {
     stop("No numeric sample or signature columns were found.", call. = FALSE)
   }
-  values <- coerce_sigprofiler_values(tab[numeric_idx])
+  values <- coerce_sigprofiler_values(tab[value_idx])
   rownames(values) <- contexts
   order_sigprofiler_matrix(values)
 }
@@ -138,6 +147,11 @@ is_sigprofiler_numeric <- function(x) {
 
 coerce_sigprofiler_values <- function(x) {
   columns <- lapply(x, function(column) {
+    if (!is.null(dim(column)) ||
+        !(is.numeric(column) || is.character(column) || is.factor(column))) {
+      stop("SigProfiler sample/signature columns must contain numeric values.",
+           call. = FALSE)
+    }
     suppressWarnings(as.numeric(as.character(column)))
   })
   values <- matrix(
@@ -147,12 +161,69 @@ coerce_sigprofiler_values <- function(x) {
     dimnames = list(NULL, names(x))
   )
   if (any(!is.finite(values))) {
-    stop("SigProfiler values must not contain NA, NaN, or infinite values.", call. = FALSE)
+    stop("SigProfiler sample/signature columns must contain finite numeric values; NA, NaN, infinity, and nonnumeric entries are not allowed.",
+         call. = FALSE)
   }
   if (any(values < 0)) {
     stop("SigProfiler values must not be negative.", call. = FALSE)
   }
   values
+}
+
+sigprofiler_strand_fields <- function(tab, allowed) {
+  field_names <- tolower(gsub("[^a-z]", "", tolower(names(tab))))
+  declared <- which(field_names %in%
+                      c("strand", "transcriptionstrand", "transcriptionalstrand", "tsb"))
+  for (i in declared) {
+    if (!all(trimws(as.character(tab[[i]])) %in% allowed)) {
+      stop("Unsupported values in the SigProfiler strand column.", call. = FALSE)
+    }
+  }
+  which(vapply(tab, function(z) {
+    all(trimws(as.character(z)) %in% allowed)
+  }, logical(1)))
+}
+
+validate_sigprofiler_context_strands <- function(labels, strand_fields,
+                                                 allowed) {
+  labels <- trimws(as.character(labels))
+  prefixed <- grepl("^[^:]+:", labels)
+  if (any(prefixed)) {
+    if (!all(prefixed)) {
+      stop("Mixed prefixed and unprefixed mutation contexts are not allowed.",
+           call. = FALSE)
+    }
+    strands <- sub(":.*", "", labels)
+    if (any(!strands %in% allowed)) {
+      stop("Unsupported strand prefixes in mutation contexts.", call. = FALSE)
+    }
+    for (field in strand_fields) {
+      if (!identical(strands, trimws(as.character(field)))) {
+        stop("Mutation context prefixes conflict with the separate strand column.",
+             call. = FALSE)
+      }
+    }
+  }
+  invisible(TRUE)
+}
+
+validate_sigprofiler_reference <- function(substitution, trinucleotide) {
+  if (any(substr(substitution, 1L, 1L) != substr(trinucleotide, 2L, 2L))) {
+    stop("The trinucleotide reference base conflicts with the substitution reference base.",
+         call. = FALSE)
+  }
+  invisible(TRUE)
+}
+
+validate_sigprofiler_transposed_metadata <- function(labels) {
+  mutation_labels <- grepl(
+    "^([^:]+:)?[ACGT]\\[[ACGT]>[ACGT]\\][ACGT]$", labels
+  )
+  if (any(mutation_labels)) {
+    stop("The transposed matrix contains unsupported mutation-context columns.",
+         call. = FALSE)
+  }
+  invisible(TRUE)
 }
 
 order_sigprofiler_matrix <- function(x) {
@@ -162,6 +233,9 @@ order_sigprofiler_matrix <- function(x) {
   }
 
   collapsed <- rowsum(x, group = contexts, reorder = FALSE)
+  if (any(!is.finite(collapsed))) {
+    stop("Summed SigProfiler values exceed the finite numeric range.", call. = FALSE)
+  }
   result <- matrix(
     0,
     nrow = nrow(context96),

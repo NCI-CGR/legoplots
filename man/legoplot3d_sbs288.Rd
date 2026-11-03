@@ -11,21 +11,23 @@ legoplot3d_sbs288(contextdata, sample = NULL, ...)
 a tab-delimited SBS288 matrix. Mutation types may be written as prefixed
 labels such as \verb{U:A[C>A]A}, or as separate strand and context columns.}
 
-\item{sample}{Sample or signature column name or number. May be omitted for
-a one-column matrix.}
+\item{sample}{One or more sample or signature column names or numbers. The
+selected order determines the row order. May be omitted for a one-column
+matrix.}
 
 \item{...}{Additional arguments passed to \code{\link[=legoplot3d]{legoplot3d()}}, such as \code{colors},
 \code{free_z}, \code{mar}, \code{main_line}, \code{outfile}, \code{width}, and \code{height}. The
 \code{sample}, \code{nrow}, and \code{ncol} arguments are controlled by this wrapper.}
 }
 \value{
-A named list containing the U, T, and N layout data frames,
-invisibly.
+A named list containing three layout data frames per selected
+sample, ordered by sample and then U, T, N. Returned invisibly.
 }
 \description{
 Read an SBS288 SigProfiler matrix and draw its untranscribed (U),
-transcribed (T), and non-transcribed (N) channels as three SBS96 lego plots
-arranged side by side. The panels use a shared vertical scale by default.
+transcribed (T), and non-transcribed (N) channels as SBS96 lego plots. Each
+selected sample occupies one row with U, T, and N as the three columns. The
+panels use a shared vertical scale by default.
 }
 \examples{
 mutation_types <- unlist(lapply(

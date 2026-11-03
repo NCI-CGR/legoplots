@@ -190,12 +190,36 @@ sbs288_result <- legoplot3d_sbs288(
   height = 320
 )
 stopifnot(
-  identical(names(sbs288_result), c("U", "T", "N")),
-  identical(sbs288_result$U$value, as.numeric(seq_len(96))),
-  identical(sbs288_result$T$value, as.numeric(97:192)),
-  identical(sbs288_result$N$value, as.numeric(193:288)),
+  identical(names(sbs288_result),
+            c("Untranscribed", "Transcribed", "Intergenic")),
+  identical(sbs288_result$Untranscribed$value, as.numeric(seq_len(96))),
+  identical(sbs288_result$Transcribed$value, as.numeric(97:192)),
+  identical(sbs288_result$Intergenic$value, as.numeric(193:288)),
   file.exists(sbs288_png),
   file.info(sbs288_png)$size > 0
+)
+
+# Multiple samples occupy rows, with U, T, and N as columns.
+sbs288_multi_png <- tempfile(fileext = ".png")
+sbs288_multi_result <- legoplot3d_sbs288(
+  sbs288,
+  sample = c("Sample2", "Sample1"),
+  outfile = sbs288_multi_png,
+  width = 300,
+  height = 240
+)
+stopifnot(
+  identical(
+    names(sbs288_multi_result),
+    c("Sample2: Untranscribed", "Sample2: Transcribed", "Sample2: Intergenic",
+      "Sample1: Untranscribed", "Sample1: Transcribed", "Sample1: Intergenic")
+  ),
+  identical(sbs288_multi_result[["Sample2: Untranscribed"]]$value,
+            as.numeric(seq_len(96) * 2)),
+  identical(sbs288_multi_result[["Sample1: Intergenic"]]$value,
+            as.numeric(193:288)),
+  file.exists(sbs288_multi_png),
+  file.info(sbs288_multi_png)$size > 0
 )
 
 # Separate strand and context fields produce the same ordered matrix.
@@ -282,4 +306,5 @@ if (requireNamespace("gifski", quietly = TRUE)) {
 }
 
 unlink(c(sigprofiler_file, png_file, pdf_file, multi_pdf_file, free_z_pdf_file,
-         svg_file, device_file, mfrow_file, gif_file, sbs288_file, sbs288_png))
+         svg_file, device_file, mfrow_file, gif_file, sbs288_file, sbs288_png,
+         sbs288_multi_png))
