@@ -10,7 +10,9 @@
 #'   must follow `context96$context` order. All 96 contexts are required.
 #' @param n Number of closest matches to plot, defaulting to one.
 #' @param catalog A COSMIC SBS96 catalog accepted by [cosmic_match()].
-#' @param ... Named arguments passed to [legoplot3d()], such as `colors`,
+#' @param query_name Title of the query panel, defaulting to `"Query"`.
+#'   A `main` argument in `...` overrides all automatically generated titles.
+#' @param ... Named arguments passed to [legoplot3d_sbs96()], such as `colors`,
 #'   `labels`, `outfile`, `width`, `height`, and `main`. `width` and `height`
 #'   are per-panel dimensions. The panel selection, one-row arrangement, and
 #'   shared vertical scale are controlled by this function.
@@ -23,9 +25,14 @@
 #' )
 #' rownames(references) <- context96$context
 #' query <- references[, "ExampleA"]
-#' plot_cosmic_match(query, catalog = references)
+#' plot_cosmic_match(query, catalog = references, query_name = "My signature")
 #' @export
-plot_cosmic_match <- function(contextdata, n = 1, catalog = NULL, ...) {
+plot_cosmic_match <- function(contextdata, n = 1, catalog = NULL,
+                                query_name = "Query", ...) {
+  if (!is.character(query_name) || length(query_name) != 1L ||
+      is.na(query_name) || !nzchar(trimws(query_name))) {
+    stop("query_name must be one non-empty character string.", call. = FALSE)
+  }
   dots <- list(...)
   dot_names <- names(dots)
   if (length(dots) &&
@@ -34,7 +41,7 @@ plot_cosmic_match <- function(contextdata, n = 1, catalog = NULL, ...) {
     stop("Arguments in ... must have unique, non-empty names.", call. = FALSE)
   }
   controlled <- c("contextdata", "sample", "nrow", "ncol", "free_z")
-  invalid <- setdiff(dot_names, setdiff(names(formals(legoplot3d)), controlled))
+  invalid <- setdiff(dot_names, setdiff(names(formals(legoplot3d_sbs96)), controlled))
   if (length(invalid)) {
     stop("Unsupported or controlled plotting argument(s): ",
          paste(invalid, collapse = ", "), ".", call. = FALSE)
@@ -51,10 +58,10 @@ plot_cosmic_match <- function(contextdata, n = 1, catalog = NULL, ...) {
     profile <- profiles[, i] / max(profiles[, i])
     profiles[, i] <- profile / sum(profile)
   }
-  colnames(profiles) <- make.unique(c("Query", matches$signature))
+  colnames(profiles) <- make.unique(c(query_name, matches$signature))
 
   titles <- c(
-    "Query",
+    query_name,
     sprintf("%d. %s\nCosine = %.4f", seq_len(nrow(matches)),
             matches$signature, matches$cosine_similarity)
   )
@@ -65,6 +72,6 @@ plot_cosmic_match <- function(contextdata, n = 1, catalog = NULL, ...) {
     defaults[setdiff(names(defaults), dot_names)],
     dots
   )
-  do.call(legoplot3d, plot_args)
+  do.call(legoplot3d_sbs96, plot_args)
   invisible(matches)
 }

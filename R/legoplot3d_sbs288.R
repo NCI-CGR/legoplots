@@ -11,7 +11,7 @@
 #' @param sample One or more sample or signature column names or numbers. The
 #'   selected order determines the row order. May be omitted for a one-column
 #'   matrix.
-#' @param ... Additional arguments passed to [legoplot3d()], such as `colors`,
+#' @param ... Additional arguments passed to [legoplot3d_sbs96()], such as `colors`,
 #'   `free_z`, `mar`, `main_line`, `outfile`, `width`, and `height`. The
 #'   `sample`, `nrow`, and `ncol` arguments are controlled by this wrapper.
 #' @return A named list containing three layout data frames per selected
@@ -59,7 +59,7 @@ legoplot3d_sbs288 <- function(contextdata, sample = NULL, ...) {
   }
   colnames(strand_matrix) <- panel_names
 
-  legoplot3d(
+  legoplot3d_sbs96(
     strand_matrix,
     sample = panel_names,
     nrow = nsamples,

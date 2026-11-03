@@ -161,7 +161,7 @@ assert_error(plot_cosmic_match(query, catalog = references, unsupported_option =
 # Raw counts and reference probabilities need the same normalization for a
 # valid visual comparison.
 captured_plot <- new.env(parent = environment(plot_cosmic_match))
-captured_plot$legoplot3d <- function(contextdata, ...) {
+captured_plot$legoplot3d_sbs96 <- function(contextdata, ...) {
   captured_plot$profiles <- contextdata
   captured_plot$options <- list(...)
   invisible(NULL)

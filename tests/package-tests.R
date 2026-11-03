@@ -14,7 +14,7 @@ stopifnot(
   is.data.frame(context96),
   nrow(context96) == 96L,
   identical(lego_palette(), lego_palette("sanger")),
-  identical(formals(legoplot3d)$colors, "sanger"),
+  identical(formals(legoplot3d_sbs96)$colors, "sanger"),
   identical(formals(animate_legoplot3d)$colors, "sanger"),
   identical(names(lego_palette("mike")),
             c("C>A", "C>G", "C>T", "T>A", "T>C", "T>G"))
@@ -60,9 +60,9 @@ sigprofiler_file <- tempfile(fileext = ".txt")
 utils::write.table(sigprofiler, sigprofiler_file, sep = "\t", row.names = FALSE,
                    quote = FALSE)
 stopifnot(identical(read_sigprofiler_sbs96(sigprofiler_file), sigprofiler_matrix))
-expect_error(legoplot3d(sigprofiler_matrix), "multiple columns")
+expect_error(legoplot3d_sbs96(sigprofiler_matrix), "multiple columns")
 expect_error(
-  legoplot3d(sigprofiler_matrix, sample = c("Sample1", "missing")),
+  legoplot3d_sbs96(sigprofiler_matrix, sample = c("Sample1", "missing")),
   "missing"
 )
 
@@ -95,11 +95,11 @@ stopifnot(identical(read_sigprofiler_sbs96(transposed), sigprofiler_matrix))
 png_file <- tempfile(fileext = ".png")
 pdf_file <- tempfile(fileext = ".pdf")
 svg_file <- tempfile(fileext = ".svg")
-result <- legoplot3d(values, outfile = png_file, width = 500, height = 400)
-legoplot3d(sigprofiler_matrix, sample = "Sample1", outfile = pdf_file,
+result <- legoplot3d_sbs96(values, outfile = png_file, width = 500, height = 400)
+legoplot3d_sbs96(sigprofiler_matrix, sample = "Sample1", outfile = pdf_file,
            width = 500, height = 400)
 multi_pdf_file <- tempfile(fileext = ".pdf")
-multi_result <- legoplot3d(
+multi_result <- legoplot3d_sbs96(
   sigprofiler_matrix,
   sample = c("Sample2", "Sample1"),
   outfile = multi_pdf_file,
@@ -108,7 +108,7 @@ multi_result <- legoplot3d(
   ncol = 1
 )
 free_z_pdf_file <- tempfile(fileext = ".pdf")
-legoplot3d(
+legoplot3d_sbs96(
   sigprofiler_matrix,
   sample = c("Sample1", "Sample2"),
   free_z = TRUE,
@@ -137,35 +137,35 @@ stopifnot(
             c(nrow = 2L, ncol = 3))
 )
 expect_error(
-  legoplot3d(sigprofiler_matrix, sample = c("Sample1", "Sample2"),
+  legoplot3d_sbs96(sigprofiler_matrix, sample = c("Sample1", "Sample2"),
              nrow = 1, ncol = 1),
   "enough panels"
 )
 expect_error(
-  legoplot3d(sigprofiler_matrix, sample = c("Sample1", "Sample2"),
+  legoplot3d_sbs96(sigprofiler_matrix, sample = c("Sample1", "Sample2"),
              free_z = TRUE, zmax = 100),
   "cannot be supplied"
 )
-expect_error(legoplot3d(values, free_z = NA), "TRUE or FALSE")
+expect_error(legoplot3d_sbs96(values, free_z = NA), "TRUE or FALSE")
 svg_available <- tryCatch({
-  suppressWarnings(legoplot3d(values, outfile = svg_file, width = 500, height = 400))
+  suppressWarnings(legoplot3d_sbs96(values, outfile = svg_file, width = 500, height = 400))
   file.exists(svg_file)
 }, error = function(e) FALSE)
 if (svg_available) {
   stopifnot(any(grepl("<svg", readLines(svg_file, n = 10L, warn = FALSE))))
 }
-expect_error(legoplot3d(values, outfile = tempfile(fileext = ".jpg")), "extension")
+expect_error(legoplot3d_sbs96(values, outfile = tempfile(fileext = ".jpg")), "extension")
 
 # Plotting on the current device does not change its graphics parameters.
 device_file <- tempfile(fileext = ".pdf")
 grDevices::pdf(device_file)
 old_mar <- graphics::par("mar")
-legoplot3d(values, main = "Compact title", main_line = -1,
+legoplot3d_sbs96(values, main = "Compact title", main_line = -1,
            mar = c(1, 1, 3, 1))
 stopifnot(identical(graphics::par("mar"), old_mar))
 grDevices::dev.off()
-expect_error(legoplot3d(values, mar = c(1, 1, 1)), "four non-negative")
-expect_error(legoplot3d(values, main_line = Inf), "one finite")
+expect_error(legoplot3d_sbs96(values, mar = c(1, 1, 1)), "four non-negative")
+expect_error(legoplot3d_sbs96(values, main_line = Inf), "one finite")
 
 # SBS288 input is split into U, T, and N panels in that order.
 sbs288_labels <- unlist(lapply(
@@ -248,9 +248,9 @@ expect_error(legoplot3d_sbs288(sbs288), "multiple columns")
 mfrow_file <- tempfile(fileext = ".pdf")
 grDevices::pdf(mfrow_file)
 graphics::par(mfrow = c(1, 2))
-legoplot3d(values)
+legoplot3d_sbs96(values)
 first_panel <- graphics::par("mfg")
-legoplot3d(values * 2)
+legoplot3d_sbs96(values * 2)
 second_panel <- graphics::par("mfg")
 stopifnot(
   identical(first_panel, c(1L, 1L, 1L, 2L)),

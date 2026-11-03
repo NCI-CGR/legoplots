@@ -26,7 +26,7 @@ library(legoplots)
 
 cosmic <- read_sigprofiler_sbs96("COSMIC_v3.6_SBS_GRCh38.txt")
 
-legoplot3d(cosmic, sample = "SBS40a", labels = TRUE,
+legoplot3d_sbs96(cosmic, sample = "SBS40a", labels = TRUE,
            zsub = "Probability", main = "COSMIC SBS40a",
            outfile = "SBS40a.pdf")
 ```
@@ -62,10 +62,13 @@ locally or in a minimal container.
   vertical scale comparable when plotting several signatures side by side),
   `labels`, `zlabels`, `zsub`, `gridlines`, `main`, face-shading factors,
   and `outfile`/`width`/`height`/`res`.
-- `legoplot3d(contextdata, ...)` — the convenience wrapper: layout + render
+- `legoplot(contextdata, ...)` — detects SBS96 or SBS288 and selects the
+  corresponding plotting function while preserving SBS288 strand panels.
+- `legoplot3d_sbs96(contextdata, ...)` — the SBS96 wrapper: layout + render
   in one call, with the combined parameter set above. Selecting multiple
   samples plots them side by side with a shared vertical scale; set
   `free_z = TRUE` to scale each panel independently.
+  `legoplot3d()` remains available as a compatibility alias.
 - `legoplot3d_sbs288(contextdata, ...)` — splits selected SBS288 samples into
   U, T, and N strand channels, with one sample per row and three strand
   columns.
@@ -118,7 +121,7 @@ plotted directly. Select a sample or signature when the file has more than
 one numeric column:
 
 ```r
-legoplot3d(
+legoplot3d_sbs96(
   "output/SBS/project.SBS96.all",
   sample = "Sample1",
   labels = TRUE,
@@ -131,11 +134,11 @@ You can also import once and reuse the resulting matrix:
 
 ```r
 sbs96 <- read_sigprofiler_sbs96("output/SBS/project.SBS96.all")
-legoplot3d(sbs96, sample = "Sample1")
-legoplot3d(sbs96, sample = c("Sample1", "Sample2"))
-legoplot3d(sbs96, sample = c("Sample1", "Sample2"), ncol = 1)
-legoplot3d(sbs96, sample = c("Sample1", "Sample2"), free_z = TRUE)
-legoplot3d(sbs96, sample = c("Sample1", "Sample2"),
+legoplot3d_sbs96(sbs96, sample = "Sample1")
+legoplot3d_sbs96(sbs96, sample = c("Sample1", "Sample2"))
+legoplot3d_sbs96(sbs96, sample = c("Sample1", "Sample2"), ncol = 1)
+legoplot3d_sbs96(sbs96, sample = c("Sample1", "Sample2"), free_z = TRUE)
+legoplot3d_sbs96(sbs96, sample = c("Sample1", "Sample2"),
            mar = c(1, 1, 3, 1), main_line = -1)
 ```
 
@@ -176,7 +179,11 @@ Use the generic reader to detect the context type without discarding strands:
 ```r
 sbs288 <- read_sigprofiler("output/SBS/project.SBS288.all")
 sbs96 <- collapse_sbs288_to_sbs96(sbs288)
-legoplot3d(sbs96, sample = "Sample1")
+legoplot3d_sbs96(sbs96, sample = "Sample1")
+
+# Or plot either context type directly using automatic detection:
+legoplot(sbs96, sample = "Sample1")
+legoplot(sbs288, sample = "Sample1")
 ```
 
 `read_sigprofiler_sbs288()` is also exported for explicit imports. Readers
@@ -192,7 +199,8 @@ Compare a full SBS96 vector to the COSMIC catalog:
 query <- sbs96[, "Sample1"]
 cosmic_match(query)           # closest match, with cosine similarity
 cosmic_match(query, n = 3)    # top three
-plot_cosmic_match(query, n = 3, outfile = "cosmic_matches.pdf")
+plot_cosmic_match(query, n = 3, query_name = "Sample1",
+                  outfile = "cosmic_matches.pdf")
 ```
 
 The default reference is COSMIC v3.6 SBS GRCh38, pinned to a

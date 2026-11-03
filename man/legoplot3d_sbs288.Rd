@@ -15,7 +15,7 @@ labels such as \verb{U:A[C>A]A}, or as separate strand and context columns.}
 selected order determines the row order. May be omitted for a one-column
 matrix.}
 
-\item{...}{Additional arguments passed to \code{\link[=legoplot3d]{legoplot3d()}}, such as \code{colors},
+\item{...}{Additional arguments passed to \code{\link[=legoplot3d_sbs96]{legoplot3d_sbs96()}}, such as \code{colors},
 \code{free_z}, \code{mar}, \code{main_line}, \code{outfile}, \code{width}, and \code{height}. The
 \code{sample}, \code{nrow}, and \code{ncol} arguments are controlled by this wrapper.}
 }

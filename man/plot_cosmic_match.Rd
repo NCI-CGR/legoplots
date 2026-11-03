@@ -4,7 +4,13 @@
 \alias{plot_cosmic_match}
 \title{Compare a signature with its closest COSMIC SBS96 matches}
 \usage{
-plot_cosmic_match(contextdata, n = 1, catalog = NULL, ...)
+plot_cosmic_match(
+  contextdata,
+  n = 1,
+  catalog = NULL,
+  query_name = "Query",
+  ...
+)
 }
 \arguments{
 \item{contextdata}{A numeric SBS96 signature vector. Named vectors may use
@@ -15,7 +21,10 @@ must follow \code{context96$context} order. All 96 contexts are required.}
 
 \item{catalog}{A COSMIC SBS96 catalog accepted by \code{\link[=cosmic_match]{cosmic_match()}}.}
 
-\item{...}{Named arguments passed to \code{\link[=legoplot3d]{legoplot3d()}}, such as \code{colors},
+\item{query_name}{Title of the query panel, defaulting to \code{"Query"}.
+A \code{main} argument in \code{...} overrides all automatically generated titles.}
+
+\item{...}{Named arguments passed to \code{\link[=legoplot3d_sbs96]{legoplot3d_sbs96()}}, such as \code{colors},
 \code{labels}, \code{outfile}, \code{width}, \code{height}, and \code{main}. \code{width} and \code{height}
 are per-panel dimensions. The panel selection, one-row arrangement, and
 shared vertical scale are controlled by this function.}
@@ -37,5 +46,5 @@ references <- cbind(
 )
 rownames(references) <- context96$context
 query <- references[, "ExampleA"]
-plot_cosmic_match(query, catalog = references)
+plot_cosmic_match(query, catalog = references, query_name = "My signature")
 }

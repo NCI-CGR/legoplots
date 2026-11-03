@@ -1,6 +1,8 @@
-#' Plot a mutational-context "lego plot"
+#' Plot an SBS96 mutational spectrum
 #'
 #' Draw an SBS96 spectrum as a static projected 3D bar plot.
+#' `legoplot3d()` is retained as a compatibility alias. Use [legoplot()] to
+#' automatically select SBS96 or SBS288 plotting from the input labels.
 #'
 #' @param contextdata Numeric mutation-context values; a SigProfiler matrix or
 #'   data frame; or a path to a tab-delimited SigProfiler SBS96 matrix.
@@ -43,19 +45,19 @@
 #'   samples, a named list of layout data frames. Returned invisibly.
 #' @examples
 #' x <- setNames(seq_len(96), context96$context)
-#' legoplot3d(x, labels = TRUE, zsub = "Count")
+#' legoplot3d_sbs96(x, labels = TRUE, zsub = "Count")
 #' \dontrun{
 #' # Plot a sample directly from a SigProfiler SBS96 matrix.
-#' legoplot3d("project.SBS96.all", sample = "Sample1", outfile = "sample1.pdf")
+#' legoplot3d_sbs96("project.SBS96.all", sample = "Sample1", outfile = "sample1.pdf")
 #' # Plot selected samples side by side.
-#' legoplot3d("project.SBS96.all", sample = c("Sample1", "Sample2"))
+#' legoplot3d_sbs96("project.SBS96.all", sample = c("Sample1", "Sample2"))
 #' # Stack the same samples vertically.
-#' legoplot3d("project.SBS96.all", sample = c("Sample1", "Sample2"), ncol = 1)
+#' legoplot3d_sbs96("project.SBS96.all", sample = c("Sample1", "Sample2"), ncol = 1)
 #' # Give each sample its own vertical scale.
-#' legoplot3d("project.SBS96.all", sample = c("Sample1", "Sample2"), free_z = TRUE)
+#' legoplot3d_sbs96("project.SBS96.all", sample = c("Sample1", "Sample2"), free_z = TRUE)
 #' }
 #' @export
-legoplot3d <- function(contextdata, colors = "sanger", sample = NULL, gap = 0.2,
+legoplot3d_sbs96 <- function(contextdata, colors = "sanger", sample = NULL, gap = 0.2,
                         zscale = 3, zmax = NULL,
                         labels = FALSE, zlabels = TRUE, zsub = FALSE, gridlines = TRUE,
                         main = NULL, legend = FALSE, alpha = 1,
@@ -134,6 +136,10 @@ legoplot3d <- function(contextdata, colors = "sanger", sample = NULL, gap = 0.2,
   }
   invisible(layouts)
 }
+
+#' @rdname legoplot3d_sbs96
+#' @export
+legoplot3d <- legoplot3d_sbs96
 
 resolve_panel_grid <- function(nplots, nrow = NULL, ncol = NULL) {
   valid_dimension <- function(x) {
