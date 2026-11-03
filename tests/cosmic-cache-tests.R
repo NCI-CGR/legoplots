@@ -35,7 +35,7 @@ local({
   new_client <- function() {
     client <- new.env(parent = namespace)
     helper_names <- c(
-      "cache_cosmic_catalog", "cosmic_catalog_spec", "cosmic_cache_dir",
+      "cache_cosmic_catalog", "cache_cosmic_resource", "cosmic_catalog_spec", "cosmic_cache_dir",
       "cosmic_cache_file", "verify_cosmic_checksum", "fetch_cosmic_catalog"
     )
     for (name in helper_names) {

@@ -84,6 +84,8 @@ locally or in a minimal container.
 - `plot_cosmic_match(x, n = 1)` — plots the query and matches side by side.
 - `cache_cosmic_catalog()` — downloads and verifies the pinned reference in
   a persistent local cache.
+- `cosmic_etiology(signatures)` — looks up proposed etiologies by COSMIC
+  signature name, including unknown annotations and source links.
 
 ## Animated GIFs
 
@@ -156,6 +158,7 @@ non-transcribed channels of one or more SBS288 samples:
 legoplot3d_sbs288(
   "output/SBS/project.SBS288.all",
   sample = "Sample1",
+  main = "Sample 1",
   labels = TRUE,
   zsub = "Mutation count",
   outfile = "Sample1_SBS288.png"
@@ -171,6 +174,13 @@ legoplot3d_sbs288(
 Rows may use strand-prefixed labels such as `U:A[C>A]A`, or separate U/T/N
 and SBS96 context columns. The panels use a shared vertical scale by default;
 pass `free_z = TRUE` for independent scales.
+
+For SBS288, `main` is centered above the three strand panels for each sample.
+The individual titles remain Untranscribed, Transcribed, and Intergenic.
+By default, the row title is the sample name. With multiple samples, pass one
+title per selected sample, such as `main = c("Tumor", "Normal")`; use
+`main = ""` to hide the row titles. This also applies to `legoplot()` when it
+detects SBS288 input.
 
 ## Importing and collapsing SBS288
 
@@ -270,6 +280,45 @@ cosine_similarity(query, sbs96[, "Sample2"])
 This function requires identical ordered names when names are present. It
 rejects missing values, zero vectors, and different lengths. Reorder named
 vectors explicitly before calling it if needed.
+
+## Proposed etiologies
+
+Retrieve the official Proposed Aetiology annotations by signature name:
+
+```r
+cosmic_etiology(c("SBS1", "SBS4", "SBS40a"))
+
+# Annotate the names returned by a similarity search:
+matches <- cosmic_match(query, n = 3)
+cosmic_etiology(matches$signature)
+```
+
+The lookup supports human cancer SBS, DBS, ID, CN, and SV names. It preserves
+input order and duplicates, accepts case-insensitive names, and returns
+`signature`, `proposed_etiology`, `status`, `cosmic_version`, and `source_url`.
+A reported unknown etiology has status `unknown`; an unrecognized name has
+status `not_found`, a missing etiology, and a warning. A proposed etiology
+describes an association and does not establish the cause in a given sample.
+
+Annotations are extracted from the
+[official COSMIC collection pages](https://cancer.sanger.ac.uk/signatures/sbs/),
+using the v3.6 snapshot verified on 2026-11-03. Each requested collection is
+downloaded on first lookup and its extracted table is checked against pinned
+MD5 and SHA-256 hashes (SHA-256 requires R 4.5 or newer). It is then reused
+offline from the same user cache as the numerical catalog. The snapshot is
+not bundled in the package. `refresh = TRUE` re-downloads and verifies this
+same snapshot; upstream annotation changes require an updated package or an
+explicit annotation table.
+
+To use a different annotation snapshot offline:
+
+```r
+annotations <- read.delim("my_cosmic_annotations.tsv")
+cosmic_etiology(c("SBS1", "SBS4"), annotations = annotations)
+```
+
+The supplied table must have `signature` and `proposed_etiology` columns;
+`cosmic_version` and `source_url` are optional.
 
 ## Input format
 

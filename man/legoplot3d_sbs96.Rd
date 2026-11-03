@@ -29,7 +29,8 @@ legoplot3d_sbs96(
   ncol = NULL,
   free_z = FALSE,
   mar = NULL,
-  main_line = NULL
+  main_line = NULL,
+  row_titles = NULL
 )
 
 legoplot3d(
@@ -56,7 +57,8 @@ legoplot3d(
   ncol = NULL,
   free_z = FALSE,
   mar = NULL,
-  main_line = NULL
+  main_line = NULL,
+  row_titles = NULL
 )
 }
 \arguments{
@@ -118,6 +120,9 @@ to \code{c(1, 1, 3, 1)} for titled plots and \code{c(1, 1, 1, 1)} otherwise.}
 \item{main_line}{Optional margin line for panel titles. Lower values move
 titles toward the plotting region; negative values move them inside it.
 \code{NULL} uses the base-R default.}
+
+\item{row_titles}{Optional title above each row of panels. Supply one title
+to reuse or one per panel row. Space is reserved above the panel titles.}
 }
 \value{
 For one sample, the computed layout data frame. For multiple

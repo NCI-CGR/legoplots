@@ -15,7 +15,8 @@
 #' @param ... Arguments forwarded to the selected plotting function, such as
 #'   `colors`, `labels`, `main`, `outfile`, and `free_z`. `nrow` and `ncol` can
 #'   be set for SBS96; SBS288 always uses one sample per row and three strand
-#'   columns.
+#'   columns. For SBS288, `main` titles each sample's three-panel row while
+#'   preserving the individual strand titles.
 #' @return The selected plot function's layout data frame or list of layouts,
 #'   invisibly.
 #' @examples

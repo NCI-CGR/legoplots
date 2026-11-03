@@ -50,11 +50,14 @@ cosmic_cache_file <- function(cache_dir = NULL) {
 }
 
 verify_cosmic_checksum <- function(path, spec = cosmic_catalog_spec()) {
+  repair <- if (is.null(spec$repair)) {
+    "Run cache_cosmic_catalog(force = TRUE) to replace the cached file."
+  } else spec$repair
   md5 <- suppressWarnings(unname(tools::md5sum(path)))
   if (length(md5) != 1L || is.na(md5) || !identical(md5, spec$md5)) {
     stop(
       "COSMIC catalog checksum mismatch or unreadable file: ", path, ". ",
-      "Run cache_cosmic_catalog(force = TRUE) to replace the cached file.",
+      repair,
       call. = FALSE
     )
   }
@@ -63,7 +66,7 @@ verify_cosmic_checksum <- function(path, spec = cosmic_catalog_spec()) {
     if (length(sha256) != 1L || is.na(sha256) ||
         !identical(sha256, spec$sha256)) {
       stop("COSMIC catalog SHA-256 checksum mismatch: ", path, ". ",
-           "Run cache_cosmic_catalog(force = TRUE) to replace the cached file.",
+           repair,
            call. = FALSE)
     }
   }
@@ -121,11 +124,15 @@ fetch_cosmic_catalog <- function(dest, url) {
 #' }
 #' @export
 cache_cosmic_catalog <- function(cache_dir = NULL, force = FALSE) {
+  cache_cosmic_resource(cosmic_catalog_spec(), cache_dir = cache_dir,
+                        force = force, fetch = fetch_cosmic_catalog)
+}
+
+cache_cosmic_resource <- function(spec, cache_dir = NULL, force = FALSE, fetch) {
   if (!is.logical(force) || length(force) != 1L || is.na(force)) {
     stop("force must be TRUE or FALSE.", call. = FALSE)
   }
-  spec <- cosmic_catalog_spec()
-  path <- cosmic_cache_file(cache_dir)
+  path <- file.path(cosmic_cache_dir(cache_dir), spec$file)
   if (file.exists(path) && !force) {
     verify_cosmic_checksum(path, spec)
     return(invisible(normalizePath(path, mustWork = TRUE)))
@@ -141,7 +148,7 @@ cache_cosmic_catalog <- function(cache_dir = NULL, force = FALSE) {
   # checksum verification. An interrupted download cannot become a cache hit.
   staged <- tempfile(".cosmic-download-", tmpdir = directory, fileext = ".txt")
   on.exit(unlink(staged), add = TRUE)
-  fetch_cosmic_catalog(staged, spec$url)
+  fetch(staged, spec$url)
   verify_cosmic_checksum(staged, spec)
 
   # Another process may have filled the cache while this one downloaded.

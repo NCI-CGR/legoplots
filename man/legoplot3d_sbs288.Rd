@@ -4,7 +4,7 @@
 \alias{legoplot3d_sbs288}
 \title{Plot an SBS288 spectrum by transcriptional strand}
 \usage{
-legoplot3d_sbs288(contextdata, sample = NULL, ...)
+legoplot3d_sbs288(contextdata, sample = NULL, main = NULL, ...)
 }
 \arguments{
 \item{contextdata}{An SBS288 SigProfiler matrix or data frame, or a path to
@@ -15,9 +15,15 @@ labels such as \verb{U:A[C>A]A}, or as separate strand and context columns.}
 selected order determines the row order. May be omitted for a one-column
 matrix.}
 
+\item{main}{Title above each sample's three-panel row. Defaults to the
+selected sample names. Supply one title to reuse or one per selected
+sample; use \code{""} to omit row titles. Strand-panel titles remain
+Untranscribed, Transcribed, and Intergenic.}
+
 \item{...}{Additional arguments passed to \code{\link[=legoplot3d_sbs96]{legoplot3d_sbs96()}}, such as \code{colors},
 \code{free_z}, \code{mar}, \code{main_line}, \code{outfile}, \code{width}, and \code{height}. The
-\code{sample}, \code{nrow}, and \code{ncol} arguments are controlled by this wrapper.}
+\code{sample}, \code{nrow}, \code{ncol}, and \code{row_titles} arguments are controlled by this
+wrapper. \code{main_line} positions the strand-panel titles.}
 }
 \value{
 A named list containing three layout data frames per selected
@@ -39,5 +45,5 @@ sbs288 <- data.frame(
   Sample1 = seq_along(mutation_types),
   check.names = FALSE
 )
-legoplot3d_sbs288(sbs288, sample = "Sample1")
+legoplot3d_sbs288(sbs288, sample = "Sample1", main = "Sample 1")
 }

@@ -41,6 +41,8 @@
 #' @param free_z Use a separate vertical scale for each panel. The default,
 #'   `FALSE`, uses a shared scale so bar heights can be compared across panels.
 #'   Cannot be combined with an explicit `zmax`.
+#' @param row_titles Optional title above each row of panels. Supply one title
+#'   to reuse or one per panel row. Space is reserved above the panel titles.
 #' @return For one sample, the computed layout data frame. For multiple
 #'   samples, a named list of layout data frames. Returned invisibly.
 #' @examples
@@ -65,7 +67,7 @@ legoplot3d_sbs96 <- function(contextdata, colors = "sanger", sample = NULL, gap 
                         outfile = NA,
                         width = 1000, height = 800, res = 150,
                         nrow = NULL, ncol = NULL, free_z = FALSE,
-                        mar = NULL, main_line = NULL) {
+                        mar = NULL, main_line = NULL, row_titles = NULL) {
 
   samples <- resolve_legoplot_inputs(contextdata, sample = sample)
   layouts <- lapply(samples, compute_lego_layout, colors = colors)
@@ -78,7 +80,7 @@ legoplot3d_sbs96 <- function(contextdata, colors = "sanger", sample = NULL, gap 
   }
 
   # Preserve the original single-sample behavior and return type.
-  if (length(layouts) == 1L) {
+  if (length(layouts) == 1L && is.null(row_titles)) {
     return(render_lego3d(
       layouts[[1L]], gap = gap, zscale = zscale, zmax = zmax,
       labels = labels, zlabels = zlabels, zsub = zsub, gridlines = gridlines,
@@ -108,6 +110,36 @@ legoplot3d_sbs96 <- function(contextdata, colors = "sanger", sample = NULL, gap 
   }
 
   panel_grid <- resolve_panel_grid(length(layouts), nrow = nrow, ncol = ncol)
+  if (!is.null(row_titles)) {
+    if (!is.character(row_titles) || anyNA(row_titles) ||
+        !length(row_titles) %in% c(1L, panel_grid[["nrow"]])) {
+      stop("row_titles must be NULL, one title, or one title per panel row.",
+           call. = FALSE)
+    }
+    row_titles <- rep(row_titles, length.out = panel_grid[["nrow"]])
+  }
+  panel_mar <- mar
+  panel_main_line <- main_line
+  row_title_line <- NULL
+  if (!is.null(row_titles) && any(nzchar(row_titles))) {
+    if (is.null(panel_mar)) {
+      panel_mar <- c(1, 1, if (is.null(panel_titles)) 1 else 3, 1)
+    }
+    if (!is.numeric(panel_mar) || length(panel_mar) != 4L ||
+        any(!is.finite(panel_mar)) || any(panel_mar < 0)) {
+      stop("mar must contain four non-negative, finite numbers.", call. = FALSE)
+    }
+    title_lines <- max(lengths(strsplit(row_titles, "\n", fixed = TRUE)))
+    if (is.null(panel_main_line)) panel_main_line <- 1
+    if (!is.numeric(panel_main_line) || length(panel_main_line) != 1L ||
+        !is.finite(panel_main_line)) {
+      stop("main_line must be NULL or one finite number.", call. = FALSE)
+    }
+    # Keep the strand/panel heading in its original margin and give the row
+    # heading a separate band above it, including when main_line is explicit.
+    row_title_line <- max(panel_mar[3], panel_main_line + 1.5) + 0.5
+    panel_mar[3] <- row_title_line + max(1.5, title_lines)
+  }
 
   use_current_device <- length(outfile) == 1L && is.na(outfile)
   if (use_current_device) {
@@ -124,17 +156,35 @@ legoplot3d_sbs96 <- function(contextdata, colors = "sanger", sample = NULL, gap 
   }
 
   graphics::par(mfrow = unname(panel_grid))
+  if (!is.null(row_title_line)) graphics::par(mar = panel_mar)
   for (i in seq_along(layouts)) {
     render_lego3d(
       layouts[[i]], gap = gap, zscale = zscale, zmax = panel_zmax,
       labels = labels, zlabels = zlabels, zsub = zsub, gridlines = gridlines,
-      main = panel_titles[[i]], main_line = main_line, mar = mar,
+      main = panel_titles[[i]], main_line = panel_main_line, mar = panel_mar,
       legend = legend, alpha = alpha,
       elevation = elevation, azimuth = azimuth, outfile = NA,
       width = width, height = height, res = res
     )
+    end_of_row <- i %% panel_grid[["ncol"]] == 0L || i == length(layouts)
+    if (!is.null(row_title_line) && end_of_row) {
+      row <- ceiling(i / panel_grid[["ncol"]])
+      if (nzchar(row_titles[row])) {
+        draw_lego_row_title(row_titles[row], line = row_title_line)
+      }
+    }
   }
-  invisible(layouts)
+  invisible(if (length(layouts) == 1L) layouts[[1L]] else layouts)
+}
+
+draw_lego_row_title <- function(title, line) {
+  # A row spans the full inner device region. Draw after its last panel so a
+  # later plot.new() cannot erase the heading where it spans adjacent figures.
+  center <- mean(graphics::par("omd")[1:2])
+  at <- graphics::grconvertX(center, from = "ndc", to = "user")
+  graphics::mtext(title, side = 3, line = line, at = at, adj = 0.5,
+                  font = 2, cex = 1.2 * graphics::par("cex"), xpd = NA)
+  invisible(NULL)
 }
 
 #' @rdname legoplot3d_sbs96

@@ -21,7 +21,8 @@ vectors.}
 \item{...}{Arguments forwarded to the selected plotting function, such as
 \code{colors}, \code{labels}, \code{main}, \code{outfile}, and \code{free_z}. \code{nrow} and \code{ncol} can
 be set for SBS96; SBS288 always uses one sample per row and three strand
-columns.}
+columns. For SBS288, \code{main} titles each sample's three-panel row while
+preserving the individual strand titles.}
 }
 \value{
 The selected plot function's layout data frame or list of layouts,
