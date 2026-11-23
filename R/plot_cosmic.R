@@ -15,7 +15,7 @@
 #' @param legend Draw the base-substitution color legend. Defaults to `TRUE`.
 #' @param labels Draw the axis labels. Defaults to `TRUE`.
 #' @param ... Additional arguments passed to [legoplot()], such as `colors`,
-#'   `labels`, `ncol`, `free_z`, and `outfile`.
+#'   `ncol`, `free_z`, and `outfile`.
 #' @return For one signature, the computed layout data frame. For multiple
 #'   signatures, a named list of layout data frames. Returned invisibly.
 #' @seealso [cache_cosmic_catalog()], [plot_cosmic_match()]
@@ -30,7 +30,7 @@
 #' }
 #' @export
 plot_cosmic <- function(signatures, catalog = NULL, main = signatures,
-                        legend = TRUE, labels=TRUE, ...) {
+                        legend = TRUE, labels = TRUE, ...) {
   if (!is.character(signatures) || !is.null(dim(signatures)) ||
       !length(signatures) || anyNA(signatures) ||
       any(!nzchar(trimws(signatures)))) {
@@ -38,5 +38,5 @@ plot_cosmic <- function(signatures, catalog = NULL, main = signatures,
          call. = FALSE)
   }
   legoplot(resolve_cosmic_catalog(catalog), sample = signatures,
-           legend = legend, main = main, ...)
+           legend = legend, labels = labels, main = main, ...)
 }

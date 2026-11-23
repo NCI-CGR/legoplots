@@ -4,7 +4,14 @@
 \alias{plot_cosmic}
 \title{Plot COSMIC reference signatures by name}
 \usage{
-plot_cosmic(signatures, catalog = NULL, main = signatures, legend = TRUE, ...)
+plot_cosmic(
+  signatures,
+  catalog = NULL,
+  main = signatures,
+  legend = TRUE,
+  labels = TRUE,
+  ...
+)
 }
 \arguments{
 \item{signatures}{A non-empty character vector of signature names, matching
@@ -19,8 +26,10 @@ one title to reuse or one per signature. Use \code{""} to hide titles.}
 
 \item{legend}{Draw the base-substitution color legend. Defaults to \code{TRUE}.}
 
+\item{labels}{Draw the axis labels. Defaults to \code{TRUE}.}
+
 \item{...}{Additional arguments passed to \code{\link[=legoplot]{legoplot()}}, such as \code{colors},
-\code{labels}, \code{ncol}, \code{free_z}, and \code{outfile}.}
+\code{ncol}, \code{free_z}, and \code{outfile}.}
 }
 \value{
 For one signature, the computed layout data frame. For multiple
