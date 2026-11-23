@@ -13,6 +13,7 @@
 #' @param main Plot title(s), defaulting to the selected signature names. Supply
 #'   one title to reuse or one per signature. Use `""` to hide titles.
 #' @param legend Draw the base-substitution color legend. Defaults to `TRUE`.
+#' @param labels Draw the axis labels. Defaults to `TRUE`.
 #' @param ... Additional arguments passed to [legoplot()], such as `colors`,
 #'   `labels`, `ncol`, `free_z`, and `outfile`.
 #' @return For one signature, the computed layout data frame. For multiple
@@ -29,7 +30,7 @@
 #' }
 #' @export
 plot_cosmic <- function(signatures, catalog = NULL, main = signatures,
-                        legend = TRUE, ...) {
+                        legend = TRUE, labels=TRUE, ...) {
   if (!is.character(signatures) || !is.null(dim(signatures)) ||
       !length(signatures) || anyNA(signatures) ||
       any(!nzchar(trimws(signatures)))) {
