@@ -33,8 +33,8 @@ Source installation attempts to populate this cache unless
 \code{LEGOPLOTS_CACHE_COSMIC=false} is set, or installation is running under
 \verb{R CMD check}. Download failure does not prevent package installation.
 Binary installation skips the source-install hooks; the cache is then
-populated explicitly with this function or on the first \code{\link[=cosmic_match]{cosmic_match()}}
-or \code{\link[=plot_cosmic_match]{plot_cosmic_match()}} call that uses the default catalog.
+populated explicitly with this function or on the first \code{\link[=cosmic_match]{cosmic_match()}},
+\code{\link[=plot_cosmic]{plot_cosmic()}}, or \code{\link[=plot_cosmic_match]{plot_cosmic_match()}} call that uses the default catalog.
 }
 \examples{
 \dontrun{
@@ -45,5 +45,5 @@ cache_cosmic_catalog()
 }
 }
 \seealso{
-\code{\link[=cosmic_match]{cosmic_match()}}
+\code{\link[=cosmic_match]{cosmic_match()}}, \code{\link[=plot_cosmic]{plot_cosmic()}}
 }

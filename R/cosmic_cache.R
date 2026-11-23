@@ -102,8 +102,8 @@ fetch_cosmic_catalog <- function(dest, url) {
 #' `LEGOPLOTS_CACHE_COSMIC=false` is set, or installation is running under
 #' `R CMD check`. Download failure does not prevent package installation.
 #' Binary installation skips the source-install hooks; the cache is then
-#' populated explicitly with this function or on the first [cosmic_match()]
-#' or [plot_cosmic_match()] call that uses the default catalog.
+#' populated explicitly with this function or on the first [cosmic_match()],
+#' [plot_cosmic()], or [plot_cosmic_match()] call that uses the default catalog.
 #'
 #' @param cache_dir Optional directory. Defaults to the
 #'   `legoplots.cache_dir` option, then the `LEGOPLOTS_CACHE_DIR` environment
@@ -114,7 +114,7 @@ fetch_cosmic_catalog <- function(dest, url) {
 #'   replace a corrupted cache. A failed download leaves existing data intact.
 #' @return The verified cached file's absolute path, invisibly. The checksum
 #'   values and pinned source are recorded in the package source.
-#' @seealso [cosmic_match()]
+#' @seealso [cosmic_match()], [plot_cosmic()]
 #' @examples
 #' \dontrun{
 #' cache_cosmic_catalog()

@@ -81,6 +81,8 @@ locally or in a minimal container.
 - `collapse_sbs288_to_sbs96(x)` — sums matching U/T/N contexts into SBS96.
 - `cosine_similarity(x, y)` — compares numeric vectors, checking named order.
 - `cosmic_match(x, n = 1)` — returns the top COSMIC matches and cosine scores.
+- `plot_cosmic(signatures)` — plots reference signatures by name, with titles
+  and color legends enabled by default.
 - `plot_cosmic_match(x, n = 1)` — plots the query and matches side by side.
 - `cache_cosmic_catalog()` — downloads and verifies the pinned reference in
   a persistent local cache.
@@ -203,6 +205,19 @@ vectors as well as matrices, data frames, and file paths.
 
 ## COSMIC comparisons
 
+Plot reference signatures directly by name:
+
+```r
+plot_cosmic("SBS1")
+plot_cosmic(c("SBS1", "SBS4"), ncol = 2)
+plot_cosmic("SBS4", main = "My reference", legend = FALSE,
+            outfile = "SBS4.pdf")
+```
+
+The default title is the signature name and the color legend is shown.
+Other plotting options are passed to `legoplot()`. Supply `catalog` to use a
+local reference file or matrix, as with `cosmic_match()`.
+
 Compare a full SBS96 vector to the COSMIC catalog:
 
 ```r
@@ -231,7 +246,7 @@ package and repository. The catalog is checked again before each use.
 
 Offline installation still succeeds. Binary installation does not run the
 source-install hooks. In either case, populate the cache explicitly while
-online, or let the first COSMIC comparison do so:
+online, or let the first COSMIC reference plot or comparison do so:
 
 ```r
 cache_cosmic_catalog()
