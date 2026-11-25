@@ -2,8 +2,9 @@
 #'
 #' Plot the query signature followed by its closest COSMIC profiles as
 #' side-by-side lego plots. Every profile is normalized to sum to one and
-#' all panels use a shared vertical scale. Panel titles report each match's
-#' rank, name, and cosine similarity.
+#' all panels use a shared vertical scale by default. Set `free_z = TRUE` for
+#' a separate scale per panel. Panel titles report each match's rank, name,
+#' and cosine similarity.
 #'
 #' @param contextdata A numeric SBS96 signature vector. Named vectors may use
 #'   SBS96 contexts or the expanded labels in [context96]. Unnamed vectors
@@ -13,9 +14,11 @@
 #' @param query_name Title of the query panel, defaulting to `"Query"`.
 #'   A `main` argument in `...` overrides all automatically generated titles.
 #' @param ... Named arguments passed to [legoplot3d_sbs96()], such as `colors`,
-#'   `labels`, `outfile`, `width`, `height`, and `main`. `width` and `height`
-#'   are per-panel dimensions. The panel selection, one-row arrangement, and
-#'   shared vertical scale are controlled by this function.
+#'   `labels`, `outfile`, `width`, `height`, `main`, and `free_z`. `width` and
+#'   `height` are per-panel dimensions. `free_z` defaults to `FALSE`; set it to
+#'   `TRUE` for independent vertical scales. Cannot combine `free_z = TRUE`
+#'   with `zmax`. The panel selection and one-row arrangement are controlled
+#'   by this function.
 #' @return The matching data frame returned by [cosmic_match()], invisibly.
 #' @examples
 #' # A small custom reference catalog for an offline comparison.
@@ -40,7 +43,7 @@ plot_cosmic_match <- function(contextdata, n = 1, catalog = NULL,
        anyDuplicated(dot_names))) {
     stop("Arguments in ... must have unique, non-empty names.", call. = FALSE)
   }
-  controlled <- c("contextdata", "sample", "nrow", "ncol", "free_z")
+  controlled <- c("contextdata", "sample", "nrow", "ncol")
   invalid <- setdiff(dot_names, setdiff(names(formals(legoplot3d_sbs96)), controlled))
   if (length(invalid)) {
     stop("Unsupported or controlled plotting argument(s): ",
@@ -65,10 +68,10 @@ plot_cosmic_match <- function(contextdata, n = 1, catalog = NULL,
     sprintf("%d. %s\nCosine = %.4f", seq_len(nrow(matches)),
             matches$signature, matches$cosine_similarity)
   )
-  defaults <- list(main = titles, zsub = "Proportion")
+  defaults <- list(main = titles, zsub = "Proportion", free_z = FALSE)
   plot_args <- c(
     list(contextdata = profiles, sample = seq_len(ncol(profiles)),
-         nrow = 1L, ncol = ncol(profiles), free_z = FALSE),
+         nrow = 1L, ncol = ncol(profiles)),
     defaults[setdiff(names(defaults), dot_names)],
     dots
   )

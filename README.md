@@ -280,9 +280,11 @@ options(legoplots.cosmic_catalog = catalog)
 
 Catalog matrices must contain all 96 named SBS96 contexts as rows and named
 reference signatures as columns. Query and reference rows are matched by
-context before comparison. Plots normalize all profiles to proportions and
-use a shared height scale. A high cosine score describes profile similarity;
-it does not establish the underlying cause or fit a mixture of signatures.
+context before comparison. Comparison plots normalize all profiles to
+proportions and use a shared height scale by default. Pass `free_z = TRUE`
+to `plot_cosmic_match()` for independent scales per panel. A high cosine score
+describes profile similarity; it does not establish the underlying cause or
+fit a mixture of signatures.
 [COSMIC data-use terms](https://www.cosmickb.org/terms/) apply to the reference
 catalog.
 

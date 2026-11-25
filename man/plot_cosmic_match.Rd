@@ -25,9 +25,11 @@ must follow \code{context96$context} order. All 96 contexts are required.}
 A \code{main} argument in \code{...} overrides all automatically generated titles.}
 
 \item{...}{Named arguments passed to \code{\link[=legoplot3d_sbs96]{legoplot3d_sbs96()}}, such as \code{colors},
-\code{labels}, \code{outfile}, \code{width}, \code{height}, and \code{main}. \code{width} and \code{height}
-are per-panel dimensions. The panel selection, one-row arrangement, and
-shared vertical scale are controlled by this function.}
+\code{labels}, \code{outfile}, \code{width}, \code{height}, \code{main}, and \code{free_z}. \code{width} and
+\code{height} are per-panel dimensions. \code{free_z} defaults to \code{FALSE}; set it to
+\code{TRUE} for independent vertical scales. Cannot combine \code{free_z = TRUE}
+with \code{zmax}. The panel selection and one-row arrangement are controlled
+by this function.}
 }
 \value{
 The matching data frame returned by \code{\link[=cosmic_match]{cosmic_match()}}, invisibly.
@@ -35,8 +37,9 @@ The matching data frame returned by \code{\link[=cosmic_match]{cosmic_match()}},
 \description{
 Plot the query signature followed by its closest COSMIC profiles as
 side-by-side lego plots. Every profile is normalized to sum to one and
-all panels use a shared vertical scale. Panel titles report each match's
-rank, name, and cosine similarity.
+all panels use a shared vertical scale by default. Set \code{free_z = TRUE} for
+a separate scale per panel. Panel titles report each match's rank, name,
+and cosine similarity.
 }
 \examples{
 # A small custom reference catalog for an offline comparison.

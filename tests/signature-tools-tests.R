@@ -154,7 +154,7 @@ assert_error(cosmic_match(query, catalog = references * 0))
 assert_error(cosmic_match(query[-1], catalog = references))
 assert_error(cosmic_match(query * 0, catalog = references))
 assert_error(cosmic_match(replace(query, 1, -1), catalog = references))
-assert_error(plot_cosmic_match(query, catalog = references, free_z = TRUE))
+assert_error(plot_cosmic_match(query, catalog = references, free_z = TRUE, zmax = 1))
 assert_error(plot_cosmic_match(query, catalog = references, unsupported_option = TRUE))
 
 # Inspect the public plot wrapper's handoff without changing its namespace.
@@ -192,9 +192,12 @@ grDevices::pdf(device_file, width = 12, height = 5)
 graphics::par(mfrow = c(2, 1), mar = c(2, 2, 2, 2))
 old_mar <- graphics::par("mar")
 old_mfrow <- graphics::par("mfrow")
-plot_cosmic_match(query, catalog = references)
-assert_equal(graphics::par("mar"), old_mar)
-assert_equal(graphics::par("mfrow"), old_mfrow)
+for (free_z in c(FALSE, TRUE)) {
+  result <- plot_cosmic_match(query, n = 2, catalog = references, free_z = free_z)
+  assert_equal(result, ranked[1:2, , drop = FALSE])
+  assert_equal(graphics::par("mar"), old_mar)
+  assert_equal(graphics::par("mfrow"), old_mfrow)
+}
 grDevices::dev.off()
 
 unlink(c(input_files, references_file, plot_file, device_file))
