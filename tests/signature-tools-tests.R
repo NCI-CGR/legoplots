@@ -203,7 +203,23 @@ capture_wrapper(query, n = 2, catalog = references)
 assert_equal(unname(colSums(captured_plot$profiles)), rep(1, 3))
 assert_equal(unname(captured_plot$profiles[, 1]), c(1, rep(0, 95)))
 assert_equal(unname(captured_plot$profiles[, 3]), c(0.5, 0.5, rep(0, 94)))
-stopifnot(identical(captured_plot$options$free_z, FALSE))
+stopifnot(identical(captured_plot$options$free_z, FALSE),
+          identical(captured_plot$options$nrow, 1L),
+          identical(captured_plot$options$ncol, 3L))
+
+grid_capture <- new.env(parent = environment(plot_cosmic_match))
+grid_capture$legoplot3d_sbs96 <- function(contextdata, ...) {
+  grid_capture$options <- list(...)
+  invisible(NULL)
+}
+grid_wrapper <- plot_cosmic_match
+environment(grid_wrapper) <- grid_capture
+grid_wrapper(query, n = 2, catalog = references, nrow = 2, ncol = 2)
+stopifnot(identical(grid_capture$options$nrow, 2),
+          identical(grid_capture$options$ncol, 2))
+grid_wrapper(query, n = 2, catalog = references, nrow = 3)
+stopifnot(identical(grid_capture$options$nrow, 3),
+          is.null(grid_capture$options$ncol))
 
 plot_file <- tempfile(fileext = ".pdf")
 plot_result <- withVisible(plot_cosmic_match(

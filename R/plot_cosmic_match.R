@@ -20,8 +20,8 @@
 #'   `labels`, `outfile`, `width`, `height`, `main`, and `free_z`. `width` and
 #'   `height` are per-panel dimensions. `free_z` defaults to `FALSE`; set it to
 #'   `TRUE` for independent vertical scales. Cannot combine `free_z = TRUE`
-#'   with `zmax`. The panel selection and one-row arrangement are controlled
-#'   by this function.
+#'   with `zmax`. Use `nrow` and `ncol` to control the panel grid. The default
+#'   is one row with one column per panel.
 #' @return The matching data frame returned by [cosmic_match()], invisibly.
 #' @examples
 #' # A small custom reference catalog for an offline comparison.
@@ -46,8 +46,12 @@ plot_cosmic_match <- function(contextdata, n = 1, catalog = NULL,
        anyDuplicated(dot_names))) {
     stop("Arguments in ... must have unique, non-empty names.", call. = FALSE)
   }
-  controlled <- c("contextdata", "sample", "nrow", "ncol")
-  invalid <- setdiff(dot_names, setdiff(names(formals(legoplot3d_sbs96)), controlled))
+  controlled <- c("contextdata", "sample")
+  supported <- union(
+    setdiff(names(formals(legoplot3d_sbs96)), controlled),
+    c("nrow", "ncol")
+  )
+  invalid <- setdiff(dot_names, supported)
   if (length(invalid)) {
     stop("Unsupported or controlled plotting argument(s): ",
          paste(invalid, collapse = ", "), ".", call. = FALSE)
@@ -73,9 +77,12 @@ plot_cosmic_match <- function(contextdata, n = 1, catalog = NULL,
             matches$signature, matches$cosine_similarity)
   )
   defaults <- list(main = titles, zsub = "Proportion", free_z = FALSE)
+  if (!any(c("nrow", "ncol") %in% dot_names)) {
+    defaults$nrow <- 1L
+    defaults$ncol <- ncol(profiles)
+  }
   plot_args <- c(
-    list(contextdata = profiles, sample = seq_len(ncol(profiles)),
-         nrow = 1L, ncol = ncol(profiles)),
+    list(contextdata = profiles, sample = seq_len(ncol(profiles))),
     defaults[setdiff(names(defaults), dot_names)],
     dots
   )

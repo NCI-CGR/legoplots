@@ -34,8 +34,8 @@ SBS96. Defaults to \code{TRUE}.}
 \code{labels}, \code{outfile}, \code{width}, \code{height}, \code{main}, and \code{free_z}. \code{width} and
 \code{height} are per-panel dimensions. \code{free_z} defaults to \code{FALSE}; set it to
 \code{TRUE} for independent vertical scales. Cannot combine \code{free_z = TRUE}
-with \code{zmax}. The panel selection and one-row arrangement are controlled
-by this function.}
+with \code{zmax}. Use \code{nrow} and \code{ncol} to control the panel grid.
+The default is one row with one column per panel.}
 }
 \value{
 The matching data frame returned by \code{\link[=cosmic_match]{cosmic_match()}}, invisibly.
