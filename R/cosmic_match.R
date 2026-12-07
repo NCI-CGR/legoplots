@@ -63,13 +63,17 @@ cosine_similarity <- function(x, y) {
 #' or estimate contributions from mixtures of signatures.
 #'
 #' @param contextdata A finite, non-negative, nonzero SBS96 numeric vector of
-#'   length 96. Names may use standard SBS96 notation or `context96$label`.
-#'   An unnamed vector must follow `context96$context` order.
+#'   length 96, or a named SBS288 numeric vector of length 288. SBS288 vectors
+#'   are collapsed to SBS96 before matching. SBS96 names may use standard SBS96
+#'   notation or `context96$label`. An unnamed SBS96 vector must follow
+#'   `context96$context` order.
 #' @param n Number of closest reference signatures to return, from 1 through
 #'   the number of signatures in `catalog`.
 #' @param catalog A tab-delimited reference file, a data frame with one context
 #'   column and numeric signature columns, or a numeric matrix whose row names
 #'   contain the 96 contexts and whose column names identify signatures.
+#' @param verbose Print a message when a named SBS288 vector is collapsed to
+#'   SBS96. Defaults to `TRUE`.
 #' @return A data frame with `signature` and `cosine_similarity` columns,
 #'   ordered by decreasing similarity. Ties retain catalog column order.
 #' @references
@@ -86,8 +90,9 @@ cosine_similarity <- function(x, y) {
 #' rownames(reference) <- context96$context
 #' cosmic_match(reference[, "Example1"], catalog = reference)
 #' @export
-cosmic_match <- function(contextdata, n = 1L, catalog = NULL) {
-  query <- resolve_cosmic_query(contextdata)
+cosmic_match <- function(contextdata, n = 1L, catalog = NULL, verbose = TRUE) {
+  validate_cosmic_verbose(verbose)
+  query <- resolve_cosmic_query(contextdata, verbose = verbose)
   validate_cosmic_n(n)
   reference <- resolve_cosmic_catalog(catalog)
   if (n > ncol(reference)) {
@@ -114,7 +119,20 @@ validate_cosmic_n <- function(n) {
   invisible(TRUE)
 }
 
-resolve_cosmic_query <- function(contextdata) {
+validate_cosmic_verbose <- function(verbose) {
+  if (!is.logical(verbose) || length(verbose) != 1L || is.na(verbose)) {
+    stop("verbose must be TRUE or FALSE.", call. = FALSE)
+  }
+  invisible(TRUE)
+}
+
+resolve_cosmic_query <- function(contextdata, verbose = TRUE) {
+  validate_cosmic_verbose(verbose)
+  if (is.numeric(contextdata) && is.null(dim(contextdata)) &&
+      length(contextdata) == 288L) {
+    contextdata <- collapse_sbs288_to_sbs96(contextdata)
+    if (verbose) message("SBS288 is collapsed to SBS96.")
+  }
   if (!is.numeric(contextdata) || !is.null(dim(contextdata)) ||
       length(contextdata) != 96L || any(!is.finite(contextdata)) ||
       any(contextdata < 0) || !any(contextdata > 0)) {

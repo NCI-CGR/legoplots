@@ -135,6 +135,37 @@ assert_equal(cosmic_match(stats::setNames(query, context96$label), catalog = ref
 tied_references <- cbind(Second = references[, 1], First = references[, 1])
 stopifnot(identical(cosmic_match(query, n = 2, catalog = tied_references)$signature,
                     c("Second", "First")))
+
+query288 <- stats::setNames(rep(query, 3), labels288)
+message_output <- capture.output(
+  matched288 <- cosmic_match(query288, catalog = references, verbose = TRUE),
+  type = "message"
+)
+stopifnot(any(grepl("SBS288 is collapsed to SBS96", message_output, fixed = TRUE)))
+assert_equal(matched288, cosmic_match(collapse_sbs288_to_sbs96(query288),
+                                      catalog = references, verbose = FALSE))
+silent_output <- capture.output(
+  cosmic_match(query288, catalog = references, verbose = FALSE),
+  type = "message"
+)
+stopifnot(length(silent_output) == 0L)
+assert_error(cosmic_match(query, catalog = references, verbose = NA))
+
+plot_capture <- new.env(parent = environment(plot_cosmic_match))
+plot_capture$legoplot3d_sbs96 <- function(...) invisible(NULL)
+plot_wrapper <- plot_cosmic_match
+environment(plot_wrapper) <- plot_capture
+plot_message <- capture.output(
+  plot_wrapper(query288, catalog = references, verbose = TRUE),
+  type = "message"
+)
+stopifnot(any(grepl("SBS288 is collapsed to SBS96", plot_message, fixed = TRUE)))
+plot_silent <- capture.output(
+  plot_wrapper(query288, catalog = references, verbose = FALSE),
+  type = "message"
+)
+stopifnot(length(plot_silent) == 0L)
+
 local({
   old_options <- options(legoplots.cosmic_catalog = references)
   on.exit(options(old_options))

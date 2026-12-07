@@ -9,13 +9,16 @@ plot_cosmic_match(
   n = 1,
   catalog = NULL,
   query_name = "Query",
+  verbose = TRUE,
   ...
 )
 }
 \arguments{
-\item{contextdata}{A numeric SBS96 signature vector. Named vectors may use
-SBS96 contexts or the expanded labels in \link{context96}. Unnamed vectors
-must follow \code{context96$context} order. All 96 contexts are required.}
+\item{contextdata}{A numeric SBS96 signature vector or a named SBS288 vector.
+SBS288 vectors are collapsed to SBS96 before plotting. Named SBS96 vectors may
+use SBS96 contexts or the expanded labels in \link{context96}. Unnamed SBS96
+vectors must follow \code{context96$context} order. All 96 contexts are
+required.}
 
 \item{n}{Number of closest matches to plot, defaulting to one.}
 
@@ -23,6 +26,9 @@ must follow \code{context96$context} order. All 96 contexts are required.}
 
 \item{query_name}{Title of the query panel, defaulting to \code{"Query"}.
 A \code{main} argument in \code{...} overrides all automatically generated titles.}
+
+\item{verbose}{Print a message when a named SBS288 vector is collapsed to
+SBS96. Defaults to \code{TRUE}.}
 
 \item{...}{Named arguments passed to \code{\link[=legoplot3d_sbs96]{legoplot3d_sbs96()}}, such as \code{colors},
 \code{labels}, \code{outfile}, \code{width}, \code{height}, \code{main}, and \code{free_z}. \code{width} and

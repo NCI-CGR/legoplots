@@ -228,6 +228,10 @@ plot_cosmic_match(query, n = 3, query_name = "Sample1",
                   outfile = "cosmic_matches.pdf")
 ```
 
+`cosmic_match()` and `plot_cosmic_match()` also accept named SBS288 vectors.
+They collapse the U, T, and N channels to SBS96 automatically and report this
+conversion by default. Use `verbose = FALSE` to suppress the message.
+
 The default reference is COSMIC v3.6 SBS GRCh38, pinned to a
 [SigProfilerAssignment release](https://github.com/SigProfilerSuite/SigProfilerAssignment/tree/v1.1.5/SigProfilerAssignment/data/Reference_Signatures/GRCh38).
 Source installation attempts to download the reference into a persistent user

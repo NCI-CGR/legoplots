@@ -6,13 +6,16 @@
 #' a separate scale per panel. Panel titles report each match's rank, name,
 #' and cosine similarity.
 #'
-#' @param contextdata A numeric SBS96 signature vector. Named vectors may use
-#'   SBS96 contexts or the expanded labels in [context96]. Unnamed vectors
-#'   must follow `context96$context` order. All 96 contexts are required.
+#' @param contextdata A numeric SBS96 signature vector or a named SBS288 vector.
+#'   SBS288 vectors are collapsed to SBS96 before plotting. Named SBS96 vectors
+#'   may use SBS96 contexts or the expanded labels in [context96]. Unnamed SBS96
+#'   vectors must follow `context96$context` order. All 96 contexts are required.
 #' @param n Number of closest matches to plot, defaulting to one.
 #' @param catalog A COSMIC SBS96 catalog accepted by [cosmic_match()].
 #' @param query_name Title of the query panel, defaulting to `"Query"`.
 #'   A `main` argument in `...` overrides all automatically generated titles.
+#' @param verbose Print a message when a named SBS288 vector is collapsed to
+#'   SBS96. Defaults to `TRUE`.
 #' @param ... Named arguments passed to [legoplot3d_sbs96()], such as `colors`,
 #'   `labels`, `outfile`, `width`, `height`, `main`, and `free_z`. `width` and
 #'   `height` are per-panel dimensions. `free_z` defaults to `FALSE`; set it to
@@ -31,7 +34,7 @@
 #' plot_cosmic_match(query, catalog = references, query_name = "My signature")
 #' @export
 plot_cosmic_match <- function(contextdata, n = 1, catalog = NULL,
-                                query_name = "Query", ...) {
+                                query_name = "Query", verbose = TRUE, ...) {
   if (!is.character(query_name) || length(query_name) != 1L ||
       is.na(query_name) || !nzchar(trimws(query_name))) {
     stop("query_name must be one non-empty character string.", call. = FALSE)
@@ -50,10 +53,11 @@ plot_cosmic_match <- function(contextdata, n = 1, catalog = NULL,
          paste(invalid, collapse = ", "), ".", call. = FALSE)
   }
 
-  query <- resolve_cosmic_query(contextdata)
+  validate_cosmic_verbose(verbose)
+  query <- resolve_cosmic_query(contextdata, verbose = verbose)
   validate_cosmic_n(n)
   references <- resolve_cosmic_catalog(catalog)
-  matches <- cosmic_match(query, n = n, catalog = references)
+  matches <- cosmic_match(query, n = n, catalog = references, verbose = FALSE)
 
   profiles <- cbind(query, references[, matches$signature, drop = FALSE])
   # Scaling by each column's maximum avoids overflow for large counts.

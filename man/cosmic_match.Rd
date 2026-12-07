@@ -4,12 +4,14 @@
 \alias{cosmic_match}
 \title{Find the closest COSMIC signatures to an SBS96 profile}
 \usage{
-cosmic_match(contextdata, n = 1L, catalog = NULL)
+cosmic_match(contextdata, n = 1L, catalog = NULL, verbose = TRUE)
 }
 \arguments{
 \item{contextdata}{A finite, non-negative, nonzero SBS96 numeric vector of
-length 96. Names may use standard SBS96 notation or \code{context96$label}.
-An unnamed vector must follow \code{context96$context} order.}
+length 96, or a named SBS288 numeric vector of length 288. SBS288 vectors are
+collapsed to SBS96 before matching. SBS96 names may use standard SBS96 notation
+or \code{context96$label}. An unnamed SBS96 vector must follow
+\code{context96$context} order.}
 
 \item{n}{Number of closest reference signatures to return, from 1 through
 the number of signatures in \code{catalog}.}
@@ -17,6 +19,9 @@ the number of signatures in \code{catalog}.}
 \item{catalog}{A tab-delimited reference file, a data frame with one context
 column and numeric signature columns, or a numeric matrix whose row names
 contain the 96 contexts and whose column names identify signatures.}
+
+\item{verbose}{Print a message when a named SBS288 vector is collapsed to
+SBS96. Defaults to \code{TRUE}.}
 }
 \value{
 A data frame with \code{signature} and \code{cosine_similarity} columns,
